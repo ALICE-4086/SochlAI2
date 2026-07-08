@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>운영자 · 묻고 답하기 관리</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root{
+    --primary:#ff385c; --primary-active:#e00b41; --primary-disabled:#ffd1da;
+    --ink:#222222; --body:#3f3f3f; --muted:#6a6a6a; --muted-soft:#929292;
+    --hairline:#dddddd; --hairline-soft:#ebebeb; --border-strong:#c1c1c1;
+    --canvas:#ffffff; --surface-soft:#f7f7f7; --surface-strong:#f2f2f2; --on-primary:#ffffff;
+    --r-xs:4px; --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:32px; --r-full:9999px;
+    --sp-xxs:2px; --sp-xs:4px; --sp-sm:8px; --sp-md:12px; --sp-base:16px;
+    --sp-lg:24px; --sp-xl:32px; --sp-xxl:48px; --sp-section:64px;
+    --shadow-1: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px 0, rgba(0,0,0,0.1) 0 4px 8px 0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--canvas); color:var(--ink);
+    font-family:'Pretendard Variable','Pretendard','Inter',-apple-system,system-ui,Roboto,'Helvetica Neue',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;} button{font-family:inherit;}
+  .wrap{max-width:900px; margin:0 auto; padding-left:40px; padding-right:40px;}
+  @media (max-width:744px){ .wrap{padding-left:20px; padding-right:20px;} }
+
+  .top-nav{
+    height:72px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--hairline); padding:0 40px;
+  }
+  @media (max-width:744px){ .top-nav{ padding:0 20px; } }
+  .logo{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:20px; text-decoration:none; }
+  .logo .mark{ width:30px; height:30px; border-radius:var(--r-sm); background:var(--ink); display:flex; align-items:center; justify-content:center; }
+  .logo .mark svg{ width:16px; height:16px; }
+  .logo .accent{ color:var(--primary); }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer; text-decoration:none; white-space:nowrap; font-family:inherit; }
+  .btn-primary{ background:var(--primary); color:var(--on-primary); border-radius:var(--r-sm); padding:12px 20px; height:44px; font-size:15px; font-weight:500; }
+  .btn-primary:hover{ background:var(--primary-active); }
+  .btn-primary:disabled{ background:var(--primary-disabled); cursor:not-allowed; }
+  .btn-secondary{ background:var(--canvas); color:var(--ink); border:1px solid var(--border-strong); border-radius:var(--r-sm); padding:11px 19px; height:44px; font-size:15px; font-weight:500; }
+  .btn-secondary:hover{ background:var(--surface-soft); }
+  .btn-text{ background:transparent; color:var(--ink); font-size:14px; font-weight:500; padding:8px; }
+  .btn-text:hover{ text-decoration:underline; }
+
+  /* ---------- login ---------- */
+  #loginScreen{ min-height:calc(100vh - 72px); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card{ width:100%; max-width:360px; }
+  .login-card h1{ font-size:22px; margin:0 0 6px; }
+  .login-card p.sub{ margin:0 0 24px; color:var(--muted); font-size:14px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .field input{ width:100%; border:1px solid var(--hairline); border-radius:var(--r-sm); padding:12px 14px; font-size:14px; font-family:inherit; }
+  .field input:focus{ outline:2px solid var(--ink); outline-offset:-1px; }
+  .field-error{ margin:10px 0 0; font-size:13px; color:var(--primary); display:none; }
+  .field-error.show{ display:block; }
+
+  /* ---------- admin board ---------- */
+  #adminScreen{ display:none; }
+  .admin-head{ display:flex; align-items:center; justify-content:space-between; padding:24px 0 8px; }
+  .admin-head h1{ font-size:22px; margin:0; }
+  .whoami{ font-size:13px; color:var(--muted); }
+  .filter-row{ display:flex; gap:8px; padding:16px 0; border-bottom:1px solid var(--ink); margin-bottom:4px; }
+  .chip{ border:1px solid var(--hairline); background:var(--canvas); border-radius:var(--r-full); padding:8px 16px; font-size:13.5px; cursor:pointer; color:var(--body); }
+  .chip.active{ background:var(--ink); color:var(--canvas); border-color:var(--ink); }
+
+  .qa-row{ display:flex; align-items:flex-start; gap:14px; padding:18px 4px; border-bottom:1px solid var(--hairline-soft); cursor:pointer; }
+  .qa-row:hover{ background:var(--surface-soft); }
+  .qa-status{ flex:0 0 74px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:var(--r-full); text-align:center; margin-top:2px; }
+  .qa-status.wait{ background:var(--surface-strong); color:var(--muted); }
+  .qa-status.done{ background:#e7f6ec; color:#1a7f37; }
+  .qa-main{ flex:1 1 auto; min-width:0; }
+  .qa-title{ margin:0 0 4px; font-size:15px; font-weight:600; }
+  .qa-meta{ margin:0; font-size:12.5px; color:var(--muted); }
+  .qa-empty{ padding:60px 0; text-align:center; color:var(--muted); font-size:14px; }
+
+  /* ---------- detail panel ---------- */
+  .modal-backdrop{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:50; align-items:flex-start; justify-content:center; overflow-y:auto; padding:60px 20px; }
+  .modal-backdrop.open{ display:flex; }
+  .modal{ background:var(--canvas); border-radius:var(--r-lg); box-shadow:var(--shadow-1); width:100%; max-width:600px; padding:28px; }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .modal-head h2{ margin:0; font-size:18px; }
+  .modal-close{ background:none; border:none; cursor:pointer; font-size:20px; color:var(--muted); }
+  .qd-badge{ display:inline-block; font-size:11px; font-weight:600; color:var(--muted); background:var(--surface-strong); padding:4px 10px; border-radius:var(--r-full); margin-bottom:10px; }
+  .qd-title{ margin:0 0 8px; font-size:18px; font-weight:700; }
+  .qd-meta{ margin:0 0 14px; font-size:12.5px; color:var(--muted); }
+  .qd-content{ font-size:14.5px; line-height:1.7; color:var(--body); white-space:pre-wrap; word-break:break-word; padding-bottom:16px; border-bottom:1px solid var(--hairline-soft); margin-bottom:16px; }
+  .field textarea{ width:100%; min-height:160px; border:1px solid var(--hairline); border-radius:var(--r-sm); padding:12px 14px; font-size:14px; font-family:inherit; resize:vertical; line-height:1.6; }
+  .field textarea:focus{ outline:2px solid var(--ink); outline-offset:-1px; }
+  .existing-answer{ font-size:13px; color:var(--muted); margin:0 0 8px; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+
+  .toast{ position:fixed; left:50%; bottom:32px; transform:translateX(-50%); background:var(--ink); color:var(--canvas); font-size:13.5px; padding:12px 20px; border-radius:var(--r-full); z-index:100; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+  <header class="top-nav">
+    <a class="logo" href="index2.html"><span class="mark"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3L1 8l11 5 9-4.09V17h2V8L12 3z" fill="#fff"/><path d="M5 10.18v3.64L12 17l7-3.18v-3.64" stroke="#fff" stroke-width="1.4" fill="none"/></svg></span><span class="word">Schol<span class="accent">AI</span></span></a>
+    <a class="btn btn-text" href="qna.html">묻고 답하기 →</a>
+  </header>
+
+  <!-- ================= 로그인 화면 ================= -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <h1>운영자 로그인</h1>
+      <p class="sub">등록된 운영자 계정으로만 답변을 작성할 수 있습니다.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">이메일</label>
+          <input type="email" id="loginEmail" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="loginPassword">비밀번호</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password">
+        </div>
+        <p class="field-error" id="loginError"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="loginBtn">로그인</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 관리 화면 ================= -->
+  <section id="adminScreen" class="wrap">
+    <div class="admin-head">
+      <h1>묻고 답하기 관리</h1>
+      <div>
+        <span class="whoami" id="whoami"></span>
+        <button type="button" class="btn btn-text" id="logoutBtn">로그아웃</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <button type="button" class="chip active" data-filter="all">전체</button>
+      <button type="button" class="chip" data-filter="wait">답변대기</button>
+      <button type="button" class="chip" data-filter="done">답변완료</button>
+    </div>
+
+    <ul class="qa-list" id="qaList" style="list-style:none; margin:0; padding:0;"></ul>
+    <div class="qa-empty" id="qaEmpty" style="display:none;">해당하는 글이 없습니다.</div>
+  </section>
+
+  <!-- ================= 상세/답변 모달 ================= -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>질문 상세 · 답변 작성</h2>
+        <button type="button" class="modal-close" data-close="detailModal">✕</button>
+      </div>
+      <span class="qd-badge" id="qdBadge"></span>
+      <p class="qd-title" id="qdTitle"></p>
+      <p class="qd-meta" id="qdMeta"></p>
+      <p class="qd-content" id="qdContent"></p>
+
+      <form id="answerForm">
+        <p class="existing-answer" id="existingAnswerNote" style="display:none;"></p>
+        <div class="field">
+          <label for="answerText">운영자 답변</label>
+          <textarea id="answerText" maxlength="5000" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="detailModal">닫기</button>
+          <button type="submit" class="btn btn-primary" id="answerSubmitBtn">답변 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+  (function(){
+    var SUPABASE_URL = 'https://nywrmgpokcitlodyfytk.supabase.co';
+    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55d3JtZ3Bva2NpdGxvZHlmeXRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0ODQ0MTYsImV4cCI6MjA5OTA2MDQxNn0.C7QSH6w40SImSvZoa7OTuGGfoIthajLawLBTaCUm07A';
+    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    var currentFilter = 'all';
+    var currentDetailId = null;
+    var allRows = [];
+
+    function showToast(msg){
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 2200);
+    }
+    function openModal(id){ document.getElementById(id).classList.add('open'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('[data-close]').forEach(function(btn){
+      btn.addEventListener('click', function(){ closeModal(btn.getAttribute('data-close')); });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(function(bd){
+      bd.addEventListener('click', function(e){ if(e.target === bd) bd.classList.remove('open'); });
+    });
+
+    function escapeHtml(str){
+      var div = document.createElement('div');
+      div.textContent = str == null ? '' : str;
+      return div.innerHTML;
+    }
+
+    async function checkSession(){
+      var { data } = await sb.auth.getSession();
+      if(data && data.session){
+        var { data: isAdmin } = await sb.rpc('qna_is_admin');
+        if(isAdmin){
+          showAdmin(data.session);
+        } else {
+          await sb.auth.signOut();
+          showLogin();
+        }
+      } else {
+        showLogin();
+      }
+    }
+
+    function showLogin(){
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('adminScreen').style.display = 'none';
+    }
+
+    function showAdmin(session){
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminScreen').style.display = 'block';
+      document.getElementById('whoami').textContent = session.user.email;
+      loadQuestions();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      var email = document.getElementById('loginEmail').value.trim();
+      var password = document.getElementById('loginPassword').value;
+      var errEl = document.getElementById('loginError');
+      errEl.classList.remove('show');
+
+      var loginBtn = document.getElementById('loginBtn');
+      loginBtn.disabled = true;
+
+      var { data, error } = await sb.auth.signInWithPassword({ email: email, password: password });
+
+      if(error){
+        loginBtn.disabled = false;
+        errEl.textContent = '로그인에 실패했습니다: ' + error.message;
+        errEl.classList.add('show');
+        return;
+      }
+
+      var { data: isAdmin, error: qerror } = await sb.rpc('qna_is_admin');
+      loginBtn.disabled = false;
+
+      if(qerror || !isAdmin){
+        errEl.textContent = '운영자 권한이 없는 계정입니다.';
+        errEl.classList.add('show');
+        await sb.auth.signOut();
+        return;
+      }
+
+      showAdmin(data.session);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async function(){
+      await sb.auth.signOut();
+      showLogin();
+    });
+
+    async function loadQuestions(){
+      var { data, error } = await sb
+        .from('qna_questions')
+        .select('id, created_at, title, content, author_name, is_private, is_answered, answer_content, answered_at')
+        .order('id', { ascending: false });
+
+      if(error){
+        console.error(error);
+        showToast('목록을 불러오지 못했습니다.');
+        return;
+      }
+      allRows = data || [];
+      renderList();
+    }
+
+    function renderList(){
+      var qaList = document.getElementById('qaList');
+      var qaEmpty = document.getElementById('qaEmpty');
+      var rows = allRows.filter(function(r){
+        if(currentFilter === 'wait') return !r.is_answered;
+        if(currentFilter === 'done') return r.is_answered;
+        return true;
+      });
+
+      qaList.innerHTML = '';
+      qaEmpty.style.display = rows.length ? 'none' : 'block';
+
+      rows.forEach(function(row){
+        var li = document.createElement('li');
+        li.className = 'qa-row';
+        li.innerHTML =
+          '<span class="qa-status ' + (row.is_answered ? 'done' : 'wait') + '">' + (row.is_answered ? '답변완료' : '답변대기') + '</span>' +
+          '<div class="qa-main">' +
+            '<p class="qa-title">' + (row.is_private ? '🔒 ' : '') + escapeHtml(row.title) + '</p>' +
+            '<p class="qa-meta">' + escapeHtml(row.author_name) + ' · ' + new Date(row.created_at).toLocaleString('ko-KR') + '</p>' +
+          '</div>';
+        li.addEventListener('click', function(){ openDetail(row.id); });
+        qaList.appendChild(li);
+      });
+    }
+
+    document.querySelectorAll('.chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('active'); });
+        chip.classList.add('active');
+        currentFilter = chip.getAttribute('data-filter');
+        renderList();
+      });
+    });
+
+    function openDetail(id){
+      var row = allRows.find(function(r){ return r.id === id; });
+      if(!row) return;
+      currentDetailId = id;
+
+      document.getElementById('qdBadge').textContent = (row.is_private ? '🔒 비밀글' : '공개글') + (row.is_answered ? ' · 답변완료' : ' · 답변대기');
+      document.getElementById('qdTitle').textContent = row.title;
+      document.getElementById('qdMeta').textContent = escapeHtml(row.author_name) + ' · ' + new Date(row.created_at).toLocaleString('ko-KR');
+      document.getElementById('qdContent').textContent = row.content;
+
+      var note = document.getElementById('existingAnswerNote');
+      if(row.is_answered && row.answered_at){
+        note.style.display = 'block';
+        note.textContent = new Date(row.answered_at).toLocaleString('ko-KR') + '에 등록된 답변을 수정합니다.';
+      } else {
+        note.style.display = 'none';
+      }
+      document.getElementById('answerText').value = row.answer_content || '';
+
+      openModal('detailModal');
+    }
+
+    document.getElementById('answerForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      if(currentDetailId == null) return;
+
+      var answer = document.getElementById('answerText').value.trim();
+      if(!answer){ showToast('답변 내용을 입력해주세요.'); return; }
+
+      var { data: sessionData } = await sb.auth.getSession();
+      var adminEmail = sessionData && sessionData.session ? sessionData.session.user.email : null;
+
+      var submitBtn = document.getElementById('answerSubmitBtn');
+      submitBtn.disabled = true;
+
+      var { error } = await sb
+        .from('qna_questions')
+        .update({ answer_content: answer, answered_by: adminEmail })
+        .eq('id', currentDetailId);
+
+      submitBtn.disabled = false;
+
+      if(error){
+        showToast('답변 등록에 실패했습니다: ' + error.message);
+        return;
+      }
+
+      closeModal('detailModal');
+      showToast('답변이 등록되었습니다.');
+      loadQuestions();
+    });
+
+    checkSession();
+  })();
+  </script>
+</body>
+</html>

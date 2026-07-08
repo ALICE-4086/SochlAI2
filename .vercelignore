@@ -1,0 +1,4 @@
+.env
+supabase/
+SETUP-QNA.md
+.gitignore

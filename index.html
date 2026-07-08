@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScholAI · AI 학술 연구 파트너</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ---------- 서울서체 (seoul_font3) ---------- */
+  @font-face{
+    font-family:'SeoulNamsan';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EB%82%A8%EC%82%B0/SeoulNamsanL.ttf') format('truetype');
+    font-weight:300; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulNamsan';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EB%82%A8%EC%82%B0/SeoulNamsanM.ttf') format('truetype');
+    font-weight:500; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulNamsan';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EB%82%A8%EC%82%B0/SeoulNamsanB.ttf') format('truetype');
+    font-weight:700; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulNamsan';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EB%82%A8%EC%82%B0/SeoulNamsanEB.ttf') format('truetype');
+    font-weight:800; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulHangang';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B0%95/SeoulHangangL.ttf') format('truetype');
+    font-weight:300; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulHangang';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B0%95/SeoulHangangM.ttf') format('truetype');
+    font-weight:500; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulHangang';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B0%95/SeoulHangangB.ttf') format('truetype');
+    font-weight:700; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulHangang';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%ED%95%9C%EA%B0%95/SeoulHangangEB.ttf') format('truetype');
+    font-weight:800; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulAlrim';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EC%95%8C%EB%A6%BC/TTF/SeoulAlrimTTF-Medium.ttf') format('truetype');
+    font-weight:500; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulAlrim';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EC%95%8C%EB%A6%BC/TTF/SeoulAlrimTTF-Bold.ttf') format('truetype');
+    font-weight:700; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulAlrim';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EC%95%8C%EB%A6%BC/TTF/SeoulAlrimTTF-ExtraBold.ttf') format('truetype');
+    font-weight:800; font-style:normal;
+  }
+  @font-face{
+    font-family:'SeoulAlrim';
+    src:url('imajes/seoul_font3/seoul_font/%EC%84%9C%EC%9A%B8%EC%95%8C%EB%A6%BC/TTF/SeoulAlrimTTF-Heavy.ttf') format('truetype');
+    font-weight:900; font-style:normal;
+  }
+
+  :root{
+    --bg: #f3ede1;
+    --card: #fbf7ee;
+    --ink: #2c2a24;
+    --sub: #6f6a5c;
+    --coral: #ff5b3d;
+    --sage: #7c9473;
+    --blue: #6f8fab;
+    --pink: #cf6b8f;
+    --line: #e4dcc9;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'SeoulHangang', 'Noto Sans KR', sans-serif;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(255,91,61,0.06), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(124,148,115,0.08), transparent 40%);
+  }
+  h1,h2,h3,.logo,.doodle-font{ font-family:'SeoulNamsan', 'Gaegu', cursive; }
+
+  /* ---------- nav ---------- */
+  .nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:24px 6vw;
+    position:relative; z-index:5;
+  }
+  .logo{font-size:26px; font-weight:700; color:var(--ink);}
+  .logo span{color:var(--coral);}
+  .nav-links{display:flex; gap:28px; font-size:14px; color:var(--sub);}
+  .nav-links a{color:var(--sub); text-decoration:none;}
+  .nav-links a:hover{color:var(--coral);}
+
+  /* ---------- section 1: hero ---------- */
+  .hero{
+    position:relative;
+    padding:60px 6vw 100px;
+    text-align:center;
+  }
+  .doodle{ position:absolute; font-size:34px; opacity:0.9; user-select:none; pointer-events:none; }
+  .d1{ top:10px; left:8%; transform:rotate(-12deg); }
+  .d2{ top:60px; right:10%; transform:rotate(14deg); font-size:28px;}
+  .d3{ bottom:20px; left:14%; transform:rotate(8deg); font-size:24px;}
+  .d4{ bottom:70px; right:16%; transform:rotate(-10deg); font-size:30px;}
+
+  .sticky-note{
+    position:absolute; top:-6px; right:20%;
+    background:#fff2b8; width:130px; padding:14px 10px 18px;
+    box-shadow:2px 4px 10px rgba(0,0,0,0.12);
+    transform:rotate(7deg);
+    font-family:'SeoulNamsan', 'Gaegu', cursive; font-size:13px; color:#5a5330;
+    border:1px solid rgba(0,0,0,0.05);
+  }
+
+  .eyebrow{
+    display:inline-block;
+    background:var(--card);
+    border:1px dashed var(--coral);
+    color:var(--coral);
+    padding:6px 16px;
+    border-radius:999px;
+    font-size:14px;
+    margin-bottom:18px;
+    font-family:'SeoulNamsan', cursive;
+  }
+  .hero h1{
+    font-size:52px;
+    line-height:1.35;
+    margin:0 0 20px;
+    font-weight:700;
+  }
+  .hero h1 .hl{
+    color:var(--coral);
+    text-decoration:underline wavy;
+    text-decoration-color:var(--sage);
+    text-underline-offset:6px;
+  }
+  .hero p.sub{
+    font-size:16px;
+    color:var(--sub);
+    line-height:1.7;
+    max-width:520px;
+    margin:0 auto 34px;
+  }
+  .cta{
+    display:inline-block;
+    background:var(--ink);
+    color:#fff8ec;
+    padding:14px 30px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:15px;
+    font-weight:500;
+    font-family:'SeoulAlrim', 'SeoulHangang', sans-serif;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .cta:hover{ background:var(--coral); transform:translateY(-2px); }
+
+  /* ---------- marquee strip ---------- */
+  .marquee-strip{
+    background:var(--ink);
+    color:#f3ede1;
+    overflow:hidden;
+    white-space:nowrap;
+    padding:16px 0;
+    transform:rotate(-1.2deg);
+    margin:0 -2vw 60px;
+  }
+  .marquee-track{
+    display:inline-block;
+    font-family:'SeoulAlrim', 'Gaegu', cursive;
+    font-size:22px;
+    animation: scroll-left 32s linear infinite;
+  }
+  .marquee-track span{ margin:0 22px; }
+  .marquee-track .flower{ color:var(--coral); }
+  @keyframes scroll-left{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-50%); }
+  }
+
+  /* ---------- section 2: features ---------- */
+  .features{
+    padding:20px 6vw 100px;
+    position:relative;
+  }
+  .features-head{ text-align:center; margin-bottom:60px; }
+  .features-head h2{ font-size:38px; margin:0 0 8px; }
+  .features-head p{ color:var(--sub); font-size:15px; margin:0; }
+
+  .feature-list{
+    display:flex;
+    flex-direction:column;
+    gap:34px;
+    max-width:880px;
+    margin:0 auto;
+  }
+  .feature-card{
+    display:flex;
+    align-items:center;
+    gap:28px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:22px 26px;
+    box-shadow:0 6px 0 rgba(0,0,0,0.03);
+    position:relative;
+  }
+  .feature-card:nth-child(even){ flex-direction:row-reverse; }
+  .feature-card:hover{ transform:translateY(-3px); transition:.2s; }
+
+  .feature-icon{
+    flex:0 0 auto;
+    width:84px; height:84px;
+    border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px;
+    transform:rotate(-4deg);
+    box-shadow:3px 3px 0 rgba(0,0,0,0.08);
+  }
+  .tape{
+    position:absolute; top:-10px; left:24px;
+    width:54px; height:20px;
+    background:rgba(255,91,61,0.35);
+    transform:rotate(-6deg);
+  }
+  .feature-card:nth-child(even) .tape{ left:auto; right:24px; transform:rotate(6deg); }
+
+  .feature-text{ flex:1; }
+  .feature-tag{
+    display:inline-block; font-size:11px; letter-spacing:.08em;
+    color:var(--sub); border:1px solid var(--line); border-radius:999px;
+    padding:3px 10px; margin-bottom:8px; background:#fff;
+  }
+  .feature-text h3{ margin:0 0 8px; font-size:24px; }
+  .feature-text p{ margin:0; color:var(--sub); font-size:14.5px; line-height:1.65; }
+
+  .icon-1{ background:#ffd9cc; }
+  .icon-2{ background:#ffe6bd; }
+  .icon-3{ background:#dfe9d6; }
+  .icon-4{ background:#d9e6ef; }
+  .icon-5{ background:#e6dcf5; }
+  .icon-6{ background:#d9f0e6; }
+  .icon-7{ background:#f2d6e2; }
+
+  /* ---------- section 3: footer / cta ---------- */
+  .footer-cta{
+    position:relative;
+    background:var(--ink);
+    color:#f3ede1;
+    border-radius:36px 36px 0 0;
+    padding:90px 6vw 50px;
+    margin-top:20px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .footer-cta .doodle{ opacity:0.5; }
+  .footer-cta h2{ font-size:40px; margin:0 0 16px; }
+  .footer-cta h2 span{ color:var(--coral); }
+  .footer-cta p{ color:#c9c4b4; margin:0 0 30px; }
+
+  .connect-box{
+    display:inline-flex; gap:12px; align-items:center;
+    background:#3a382f; border-radius:999px; padding:10px 10px 10px 22px;
+    margin-bottom:60px;
+  }
+  .connect-box span{ font-size:14px; color:#f3ede1; }
+  .connect-box a{
+    background:var(--coral); color:#fff; text-decoration:none;
+    padding:10px 20px; border-radius:999px; font-size:14px; font-weight:500;
+    font-family:'SeoulAlrim', 'SeoulHangang', sans-serif;
+  }
+
+  .bottom-row{
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid #4a4839; padding-top:22px;
+    font-size:12px; color:#8f8b7b; flex-wrap:wrap; gap:10px;
+  }
+
+  @media (max-width:720px){
+    .hero h1{ font-size:34px; }
+    .feature-card, .feature-card:nth-child(even){ flex-direction:column; text-align:center; }
+    .doodle{ display:none; }
+    .nav-links{ gap:16px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="logo">🎓 Schol<span>AI</span></div>
+    <nav class="nav-links">
+      <a href="#top">홈</a>
+      <a href="#features">기능</a>
+      <a href="#connect">문의</a>
+    </nav>
+  </header>
+
+  <!-- ================= SECTION 1 : HERO ================= -->
+  <section class="hero" id="top">
+    <span class="doodle d1">🌸</span>
+    <span class="doodle d2">⭐</span>
+    <span class="doodle d3">✏️</span>
+    <span class="doodle d4">📚</span>
+    <div class="sticky-note">오늘의 연구 노트<br>· 트렌드 확인<br>· 선행연구 검색</div>
+
+    <p class="eyebrow">hi there, 여기는</p>
+    <h1>연구의 처음부터 끝까지<br>함께하는 AI 학술 파트너<br><span class="hl">ScholAI</span> 예요</h1>
+    <p class="sub">학술 트렌드 파악부터 주제 상담, 선행연구 검색, 논문 작성,<br>번역, 통계분석, 심사 코칭까지 — 연구의 모든 순간을 함께해요.</p>
+    <a class="cta" href="#features">기능 둘러보기 →</a>
+  </section>
+
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span><span class="flower">🌸</span> 학술 연구 트렌드</span>
+      <span><span class="flower">🌸</span> 연구 주제 상담</span>
+      <span><span class="flower">🌸</span> 선행연구 검색</span>
+      <span><span class="flower">🌸</span> 학술지 작성 가이드</span>
+      <span><span class="flower">🌸</span> 번역</span>
+      <span><span class="flower">🌸</span> 통계분석 실습</span>
+      <span><span class="flower">🌸</span> 심사코칭</span>
+      <span><span class="flower">🌸</span> 학술 연구 트렌드</span>
+      <span><span class="flower">🌸</span> 연구 주제 상담</span>
+      <span><span class="flower">🌸</span> 선행연구 검색</span>
+      <span><span class="flower">🌸</span> 학술지 작성 가이드</span>
+      <span><span class="flower">🌸</span> 번역</span>
+      <span><span class="flower">🌸</span> 통계분석 실습</span>
+      <span><span class="flower">🌸</span> 심사코칭</span>
+    </div>
+  </div>
+
+  <!-- ================= SECTION 2 : FEATURES ================= -->
+  <section class="features" id="features">
+    <div class="features-head">
+      <h2>ScholAI toolkit</h2>
+      <p>ScholAI가 도와줄 수 있는 일곱 가지예요.</p>
+    </div>
+
+    <div class="feature-list">
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-1">📈</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 1</span>
+          <h3>학술 연구 트렌드</h3>
+          <p>분야별 최신 학술 동향과 주목받는 연구 주제를 큐레이션해서 한눈에 보여드려요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-2">💬</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 2</span>
+          <h3>연구 주제 상담</h3>
+          <p>관심 분야와 목표를 바탕으로 적합한 연구 주제를 함께 탐색하고 구체화해드려요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-3">🔍</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 3</span>
+          <h3>선행연구 검색</h3>
+          <p>관련 논문과 선행연구를 찾아 핵심 내용과 인용 정보를 정리해드려요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-4">📝</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 4</span>
+          <h3>학술지 작성 가이드</h3>
+          <p>목표 학술지의 형식과 투고 규정에 맞춰 논문 작성과 구성을 안내해드려요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-5">🌐</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 5</span>
+          <h3>번역</h3>
+          <p>국문·영문 초록과 본문을 학술적인 톤에 맞춰 자연스럽게 번역해드려요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-6">📊</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 6</span>
+          <h3>통계분석 실습</h3>
+          <p>수집한 데이터를 통계 기법으로 분석하고 결과를 시각화하는 과정을 함께 연습해요.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="tape"></span>
+        <div class="feature-icon icon-7">🎤</div>
+        <div class="feature-text">
+          <span class="feature-tag">STEP 7</span>
+          <h3>심사코칭</h3>
+          <p>심사위원의 시선에서 예상 질문과 보완점을 미리 점검하는 모의 심사를 진행해요.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 : FOOTER / CTA ================= -->
+  <section class="footer-cta" id="connect">
+    <span class="doodle d1">⭐</span>
+    <span class="doodle d2">🌸</span>
+    <h2>지금 바로 <span>ScholAI</span>와 시작해볼까요?</h2>
+    <p>트렌드 파악부터 심사 코칭까지, 혼자 고민하지 마세요.</p>
+
+    <div class="connect-box">
+      <span>airesearch.ai.kr@gmail.com</span>
+      <a href="mailto:airesearch.ai.kr@gmail.com">문의하기</a>
+    </div>
+
+    <div class="bottom-row">
+      <span>© 2026 ScholAI</span>
+      <span>made with 🧡 for young researchers</span>
+    </div>
+  </section>
+
+</body>
+</html>
